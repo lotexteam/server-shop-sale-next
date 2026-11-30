@@ -1,5 +1,7 @@
 # server-shop-sale-next
 
+[Инструкции для агентов](AGENTS.md)
+
 Next.js 16 (App Router, SSR) витрина sale-server.ru (скин МВГ Групп). Полная
 миграция с легаси React SPA `server-shop-sale-ui` (репозиторий сохранён в архиве,
 из рабочей области удалён 2026-09-23) по рецепту `server-shop-sp-next` (см. его
@@ -30,7 +32,7 @@ docs/MIGRATION-LOG.md — журнал пилота со всеми урокам
 ```bash
 npm install
 cp .env.example .env   # указать NEXT_PUBLIC_API_BASE_URL бэкенда
-npm run dev            # http://localhost:3300
+npm run dev -- --port 3300  # http://localhost:3300
 ```
 
 Проверки: `npm run typecheck` (tsc --noEmit).

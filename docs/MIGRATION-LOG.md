@@ -1,5 +1,7 @@
 # Журнал sale-ui → sale-next
 
+Разовые скрипты переноса сохранены в истории Git. [Codemod маршрутов](https://github.com/lotexteam/server-shop-sale-next/blob/193596742baac2838fb3e97113e31271b04b05d3/scripts/codemod-router.mjs) · [Добавление use client](https://github.com/lotexteam/server-shop-sale-next/blob/193596742baac2838fb3e97113e31271b04b05d3/scripts/add-use-client.mjs)
+
 ## 2026-11-20 — перенос SEO-хардненинга store-server-next (аудит 49/F)
 
 Тот же аудит (15 critical / 42 warning) закрыт и на этом скине. Общая причина
