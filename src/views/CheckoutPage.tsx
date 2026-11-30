@@ -622,10 +622,6 @@ export function CheckoutPage() {
             }
             const order = await placeCheckout({
               ...previewPayload,
-              idempotency_key:
-                typeof crypto !== "undefined" && crypto.randomUUID
-                  ? crypto.randomUUID()
-                  : `fe-${Date.now()}`,
             });
 
             // Файл реквизитов для счёта — отдельным документом к заказу.
