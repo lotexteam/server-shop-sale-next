@@ -36,7 +36,7 @@ import { RichText } from "@/components/common/RichText";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 
 import { formatPrice, cn } from "@/lib/utils";
-import { CONDITION_LABEL } from "@/data/conditions";
+import { CONDITION_LABEL, CONDITION_TONE } from "@/data/conditions";
 import { categoryHref, downloadConfiguratorPdf } from "@/lib/api";
 import { buildCategoryChain } from "@/lib/category-chain";
 import { useCategories } from "@/hooks/useCategories";
@@ -759,11 +759,20 @@ export function ConfigurableProductView({ product }: Props) {
               {[
                 displaySku ? `Артикул: ${displaySku}` : "",
                 product.brand?.trim() ? `Бренд: ${product.brand}` : "",
-                displayCondition ? `Состояние: ${CONDITION_LABEL[displayCondition]}` : "",
               ]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+            {displayCondition && (
+              <span
+                className={cn(
+                  "inline-flex rounded-full px-2 py-0.5 text-caption font-medium",
+                  CONDITION_TONE[displayCondition],
+                )}
+              >
+                Состояние: {CONDITION_LABEL[displayCondition]}
+              </span>
+            )}
             {plainText(activePlatform?.shortDescription || product.shortDescription) && (
               <p className="clamped-text line-clamp-2 text-body-sm text-muted-foreground">
                 {plainText(activePlatform?.shortDescription || product.shortDescription)}
@@ -1234,6 +1243,16 @@ function PlatformPanel({
           <p className="mt-1 text-body-sm font-medium leading-snug text-foreground">
             {label}
           </p>
+          {selected?.condition && (
+            <span
+              className={cn(
+                "mt-1 inline-flex rounded-full px-1.5 py-0.5 text-caption font-medium",
+                CONDITION_TONE[selected.condition],
+              )}
+            >
+              {CONDITION_LABEL[selected.condition]}
+            </span>
+          )}
           {plainText(selected?.shortDescription) && (
             <p className="clamped-text mt-0.5 line-clamp-1 text-caption text-muted-foreground">
               {plainText(selected?.shortDescription)}
@@ -1310,7 +1329,12 @@ function PlatformPanel({
                     <span className="min-w-0 flex-1">
                       <span className="block text-body-sm font-semibold">{p.label}</span>
                       {p.condition && (
-                        <span className="block text-caption text-muted-foreground">
+                        <span
+                          className={cn(
+                            "mt-0.5 inline-flex w-fit rounded-full px-1.5 py-0.5 text-caption font-medium",
+                            CONDITION_TONE[p.condition],
+                          )}
+                        >
                           {CONDITION_LABEL[p.condition]}
                         </span>
                       )}
@@ -1672,7 +1696,12 @@ function SlotPanel({
                           {opt.name || "Без названия"}
                         </span>
                         {opt.condition && (
-                          <span className="block text-caption text-muted-foreground">
+                          <span
+                            className={cn(
+                              "mt-0.5 inline-flex w-fit rounded-full px-1.5 py-0.5 text-caption font-medium",
+                              CONDITION_TONE[opt.condition],
+                            )}
+                          >
                             {CONDITION_LABEL[opt.condition]}
                           </span>
                         )}
