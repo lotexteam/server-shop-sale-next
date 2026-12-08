@@ -36,6 +36,7 @@ import { RichText } from "@/components/common/RichText";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 
 import { formatPrice, cn } from "@/lib/utils";
+import { CONDITION_LABEL } from "@/data/conditions";
 import { categoryHref, downloadConfiguratorPdf } from "@/lib/api";
 import { buildCategoryChain } from "@/lib/category-chain";
 import { useCategories } from "@/hooks/useCategories";
@@ -111,6 +112,11 @@ function buildSelectionSignature(selections: ConfiguratorBuild["selections"]): s
         a.qty - b.qty,
       ),
   );
+}
+
+function formatPickLabel({ option, qty }: SlotPick): string {
+  const condition = option.condition ? ` (${CONDITION_LABEL[option.condition]})` : "";
+  return `${option.name}${condition} x ${qty}`;
 }
 
 type Props = {
@@ -233,6 +239,10 @@ export function ConfigurableProductView({ product }: Props) {
 
   const displayTitle =
     activePlatform?.name || state.cfg?.name || product.title;
+  const currentPlatformId = state.cfg?.productId || product.id;
+  const displayCondition =
+    apiPlatforms.find((p) => p.id === currentPlatformId)?.condition ??
+    (currentPlatformId === product.id ? product.condition : undefined);
   const displayLabel = platformLabel(displayTitle);
 
   // Крошки — та же цепочка, что на обычной карточке товара: основная
@@ -749,6 +759,7 @@ export function ConfigurableProductView({ product }: Props) {
               {[
                 displaySku ? `Артикул: ${displaySku}` : "",
                 product.brand?.trim() ? `Бренд: ${product.brand}` : "",
+                displayCondition ? `Состояние: ${CONDITION_LABEL[displayCondition]}` : "",
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -845,7 +856,7 @@ export function ConfigurableProductView({ product }: Props) {
           {apiPlatforms.length > 1 && (
             <PlatformPanel
               platforms={apiPlatforms}
-              currentProductId={state.cfg.productId || product.id}
+              currentProductId={currentPlatformId}
               currentLabel={displayLabel}
               currentPrice={state.basePrice}
               defaultOpen
@@ -941,7 +952,7 @@ export function ConfigurableProductView({ product }: Props) {
                     className="border-b border-border/60 py-1 last:border-0"
                   >
                     {row.picks.map((p, i) => {
-                      const pickText = `${p.option.name} x ${p.qty}`;
+                      const pickText = formatPickLabel(p);
                       return (
                         <div
                           key={p.option.id ?? i}
@@ -1298,6 +1309,11 @@ function PlatformPanel({
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-body-sm font-semibold">{p.label}</span>
+                      {p.condition && (
+                        <span className="block text-caption text-muted-foreground">
+                          {CONDITION_LABEL[p.condition]}
+                        </span>
+                      )}
                     </span>
                     <span className="shrink-0 text-body-sm font-semibold tabular-nums">
                       {p.onRequest
@@ -1363,9 +1379,7 @@ function SlotPanel({
   const multiQtySingle = !multi && slot.maxQty > 1 && singlePick;
 
   const summaryLine = picks.length
-    ? picks
-        .map((p) => `${p.option.name} x ${p.qty}`)
-        .join(", ")
+    ? picks.map(formatPickLabel).join(", ")
     : required
       ? "Не выбрано"
       : "Не выбрано (необязательно)";
@@ -1657,6 +1671,11 @@ function SlotPanel({
                         <span className="block text-body-sm font-semibold">
                           {opt.name || "Без названия"}
                         </span>
+                        {opt.condition && (
+                          <span className="block text-caption text-muted-foreground">
+                            {CONDITION_LABEL[opt.condition]}
+                          </span>
+                        )}
                       </span>
                       <span className="shrink-0 text-body-sm font-semibold tabular-nums">
                         {opt.onRequest

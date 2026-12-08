@@ -2056,6 +2056,7 @@ export type ConfiguratorSlotOption = {
   id: string;
   productId: string;
   name: string;
+  condition?: Product["condition"];
   sku?: string;
   price: number | null;
   /** «Под заказ»: option has no public price */
@@ -2087,6 +2088,7 @@ export type ConfiguratorPlatform = {
   sku?: string;
   slug: string;
   name: string;
+  condition?: Product["condition"];
   shortDescription?: string | null;
   price: number | null;
   /** «Под заказ»: platform has no public price */
@@ -2114,6 +2116,11 @@ function platformLabel(name: string): string {
   return name.replace(/^Сервер\s+/i, "").trim() || name;
 }
 
+function configuratorCondition(isNew?: boolean): Product["condition"] | undefined {
+  if (isNew == null) return undefined;
+  return isNew ? "new" : "used";
+}
+
 export async function fetchProductConfigurator(
   idOrSlug: string,
 ): Promise<ProductConfigurator | null> {
@@ -2129,6 +2136,7 @@ export async function fetchProductConfigurator(
           sku?: string;
           slug?: string;
           name?: string;
+          is_new?: boolean;
           status?: ProductStatus | null;
           status_configurator?: ConfiguratorStatus | null;
           short_description?: string | null;
@@ -2155,6 +2163,7 @@ export async function fetchProductConfigurator(
               id: string;
               sku?: string;
               name?: string;
+              is_new?: boolean;
               on_request?: boolean;
               price_configurator_display?: number | null;
               status?: ProductStatus | null;
@@ -2168,6 +2177,7 @@ export async function fetchProductConfigurator(
             product_id?: string;
             sku?: string;
             name?: string;
+            is_new?: boolean;
             on_request?: boolean;
             price_configurator_display?: number | null;
             status?: ProductStatus | null;
@@ -2206,6 +2216,7 @@ export async function fetchProductConfigurator(
           sku: p.sku,
           slug: p.slug || p.id,
           name,
+          condition: configuratorCondition(p.is_new),
           shortDescription: p.short_description ?? null,
           price:
             p.price_configurator_display == null
@@ -2236,6 +2247,7 @@ export async function fetchProductConfigurator(
               id: p.id,
               sku: p.sku,
               name: p.name,
+              is_new: p.is_new,
               on_request: p.on_request,
               price_configurator_display: p.price_configurator_display,
               filter_values: p.filter_values,
@@ -2284,6 +2296,7 @@ export async function fetchProductConfigurator(
               productId,
               name: prod?.name || prod?.sku || "Без названия",
               sku: prod?.sku,
+              condition: configuratorCondition(prod?.is_new),
               price:
                 prod?.price_configurator_display == null
                   ? null
