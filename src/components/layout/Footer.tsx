@@ -1,12 +1,10 @@
 "use client";
 
-const headerLogo = "/header_logo.svg";
 import Link from "next/link";
 import { Phone, Mail, MapPin } from "lucide-react";
 import { useMenu } from "@/hooks/useMenu";
 import type { MenuNavItem } from "@/lib/api";
 import { useContacts } from "@/hooks/useContacts";
-import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useConsent } from "@/hooks/useConsent";
 import { reopenConsentSettings } from "@/lib/consent/consent";
 import type { ChromeContacts, ChromeMenuColumn } from "@/lib/chrome-server";
@@ -31,13 +29,11 @@ export function Footer({
 } = {}) {
   const { items } = useMenu("footer");
   const { contacts } = useContacts();
-  const { site } = useSiteSettings();
   // 152-ФЗ: «изменить настройки cookie можно в любой момент».
   const { phase } = useConsent();
 
   const about = contacts?.footer.about ?? initialContacts?.about ?? null;
   const copyright = contacts?.footer.copyright ?? initialContacts?.copyright ?? null;
-  const brand = site?.brand?.trim() || initialContacts?.brand?.trim() || "STORE-SERVER";
 
   const phones = (
     contacts?.phones?.length
