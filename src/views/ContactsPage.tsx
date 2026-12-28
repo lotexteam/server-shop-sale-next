@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import dynamic from "next/dynamic";
+import { useMemo, useState, type FormEvent } from "react";
+import { cn } from "@/lib/utils";
 import { CheckCircle2, Download, MapPin, MessageCircle, Phone, Send, FileText } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button } from "@/components/ui/button";
@@ -10,51 +10,11 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { submitContactRequest, StorefrontApiError, type ShopContacts } from "@/lib/api";
+import { ContactMap, contactMapSettings } from "@/components/common/ContactMap";
 import { useContacts } from "@/hooks/useContacts";
 import { SALE_CONTACTS } from "@/data/info";
 import { REQUISITES, REQUISITES_PDF } from "@/data/requisites";
 import { FAQ } from "@/data/faq";
-
-// MapLibre GL тянет браузер-only CSS/JS — подключаем без SSR.
-const ContactsMapLibre = dynamic(
-  () =>
-    import("@/components/common/ContactsMapLibre").then(
-      (m) => m.ContactsMapLibre,
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-[700px] w-full animate-pulse bg-muted" />
-    ),
-  },
-);
-
-/**
- * «Контакты» — концепция оригинала: карта 700px, поверх неё наложена белая
- * карточка .contacts-box (заголовок, ИНН/ОГРН, кнопка реквизитов, контакты).
- * В карточку также вписаны реквизиты. Ниже — FAQ (60%) и обратная связь (40%).
- */
-
-const YANDEX_MAP_SRC =
-  "https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor%3A6f2cdef43de76ac71dbae0e258a646a4b515d98759630aa203f5122a5c689dd9&width=100%25&height=700&lang=ru_RU&scroll=true";
-
-function YandexMap() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || el.childElementCount > 0) return;
-    const s = document.createElement("script");
-    s.src = YANDEX_MAP_SRC;
-    s.async = true;
-    s.charset = "utf-8";
-    el.appendChild(s);
-  }, []);
-  return (
-    <div className="relative h-[700px] w-full overflow-hidden">
-      <div ref={ref} className="absolute inset-0" />
-    </div>
-  );
-}
 
 function ContactInfo({ contacts }: { contacts: ShopContacts | null }) {
   const phones = contacts?.phones?.length ? contacts.phones : [...SALE_CONTACTS.phones];
@@ -195,14 +155,8 @@ function FeedbackForm() {
 }
 
 export function ContactsPage() {
-  const { contacts } = useContacts();
-  const ml = contacts?.maplibre;
-  // Точка MapLibre настраивается в админке (Настройки → Контакты → Карта);
-  // без неё — прежний виджет Яндекса.
-  const useMaplibre =
-    contacts?.mapProvider === "maplibre" &&
-    typeof ml?.lat === "number" &&
-    typeof ml?.lng === "number";
+  const { contacts } = useContacts({ refresh: true });
+  const map = useMemo(() => contactMapSettings(contacts), [contacts]);
 
   return (
     <div className="container-page py-6">
@@ -210,22 +164,15 @@ export function ContactsPage() {
 
       {/* Карта с наложенной карточкой контактов + реквизов (как в оригинале) */}
       <div className="relative">
-        {useMaplibre ? (
-          <div className="h-[700px] w-full overflow-hidden">
-            <ContactsMapLibre
-              lat={ml!.lat!}
-              lng={ml!.lng!}
-              zoom={ml!.zoom ?? 15}
-              title={ml!.title}
-              style={ml!.style}
-              styleUrl={ml!.styleUrl}
-              className="h-full min-h-0"
-            />
+        {map && (
+          <div className="h-80 w-full overflow-hidden md:h-[700px]">
+            <ContactMap settings={map} />
           </div>
-        ) : (
-          <YandexMap />
         )}
-        <div className="relative z-10 mx-3 mt-3 w-auto rounded-[3px] bg-white p-5 shadow-[0_1px_4px_0_rgba(0,0,0,0.2)] md:absolute md:left-4 md:top-4 md:m-0 md:max-h-[calc(100%-2rem)] md:w-[400px] md:overflow-auto">
+        <div className={cn(
+          "relative rounded-[3px] bg-white p-5 shadow-[0_1px_4px_0_rgba(0,0,0,0.2)]",
+          map && "z-10 mx-3 mt-3 md:absolute md:left-4 md:top-4 md:m-0 md:max-h-[calc(100%-2rem)] md:w-[400px] md:overflow-auto",
+        )}>
           <h1 className="text-[22px] font-bold uppercase leading-tight text-[#062531]">
             Контакты ООО «МВГ Групп»
           </h1>
