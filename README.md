@@ -45,3 +45,11 @@ npm run dev -- --port 3300  # http://localhost:3300
 `server-shop/docs/STOREFRONTS.md`.
 
 Healthcheck: `GET /api/healthz`. Контейнер слушает :80 (`CONTAINER_PORT`).
+
+## Настройки карты и обновление
+
+Карта на `/contacts` берётся из раздела «Настройки → Контакты» в admin-ui. Выберите iframe или MapLibre. При пустом поле карты или отсутствии координат выбранной MapLibre блок скрыт.
+
+Для установки вместе с API и общим Caddy используйте `./scripts/deploy.sh --mode enterprise` в каталоге `server-shop`. Управляемый магазин обновляется командой `./scripts/update.sh` в том же каталоге. При переходе с Vite используйте там же `./scripts/update.sh --migrate-ui --dry-run`, затем `./scripts/update.sh --migrate-ui`.
+
+Для отдельной Next-витрины с готовым `.env.prod` запустите в её каталоге `./scripts/update.sh --dry-run`, затем `./scripts/update.sh`. При необходимости задайте доступ Git или передайте `GH_TOKEN` через окружение. Скрипт использует сохранённые `PUBLISH_UI` и `UI_PUBLISH`, проверяет версию кода и образ, пропускает повторную локальную сборку при неизменной конфигурации. Для принудительной сборки есть `--force`. Настройки Caddy остаются у основного проекта.
