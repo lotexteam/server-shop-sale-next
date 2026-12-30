@@ -2338,6 +2338,7 @@ export type ConfiguratorFilterDef = {
 export type ConfiguratorSlotOption = {
   id: string;
   productId: string;
+  warrantyExclusionNotes?: string[];
   name: string;
   condition?: Product["condition"];
   sku?: string;
@@ -2385,6 +2386,7 @@ export type ConfiguratorPlatform = {
 
 export type ProductConfigurator = {
   productId: string;
+  warrantyExclusionNotes?: string[];
   name?: string;
   slug?: string;
   basePrice: number | null;
@@ -2413,6 +2415,7 @@ export async function fetchProductConfigurator(
     const res = await request<{
       data: {
         product_id: string;
+        warranty_exclusion_notes?: Record<string, string[]>;
         name?: string;
         slug?: string;
         price_configurator?: {
@@ -2588,6 +2591,7 @@ export async function fetchProductConfigurator(
             return {
               id: w.id || productId,
               productId,
+              warrantyExclusionNotes: data.warranty_exclusion_notes?.[productId],
               name: prod?.name || prod?.sku || "Без названия",
               sku: prod?.sku,
               condition: configuratorCondition(prod?.is_new),
@@ -2628,6 +2632,7 @@ export async function fetchProductConfigurator(
 
     return {
       productId: data.product_id,
+      warrantyExclusionNotes: data.warranty_exclusion_notes?.[data.product_id],
       name: data.name,
       slug: data.slug,
       basePrice:
